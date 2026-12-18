@@ -1,0 +1,1 @@
+Đọc AGENTS.md, PROJECT_CONTEXT.md, TASKS.md, README.md và CHANGELOG.md. Kiểm tra Git, chạy python -m unittest -v trong .venv và mở ứng dụng trên Windows. Báo phần đã kiểm chứng và phần còn thiếu. Chưa triển khai Sprint 3.
