@@ -1,6 +1,9 @@
+import os
 from pathlib import Path
-from uuid import uuid4
 import subprocess
+from tempfile import TemporaryDirectory
+from uuid import uuid4
+
 import imageio_ffmpeg
 
 FF = imageio_ffmpeg.get_ffmpeg_exe()
@@ -12,6 +15,8 @@ def render(source, folder, start=0, duration=0, width=720, crop=False, mute=Fals
     folder = Path(folder)
     folder.mkdir(exist_ok=True, parents=True)
     target = folder / f"reup_{uuid4().hex[:12]}.mp4"
+    if target.exists() or target.with_suffix(".json").exists():
+        raise FileExistsError("Tên tệp xuất đã tồn tại. Hãy thử xuất lại.")
     size = f"{width}:{width*16//9}"
     mode = "increase" if crop else "decrease"
     layout = "crop=" + size if crop else f"pad={size}:(ow-iw)/2:(oh-ih)/2:0x101827"
@@ -30,12 +35,17 @@ def render(source, folder, start=0, duration=0, width=720, crop=False, mute=Fals
     if duration:
         cmd += ["-t", str(duration)]
     cmd += ["-c:v", "libx264", "-threads", "2", "-preset", "veryfast", "-crf", "22",
-            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(target)]
-    try:
+            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart"]
+    # FFmpeg -n có thể trả mã 0 khi tên trùng. Chỉ công bố tệp do lần dựng này tạo.
+    with TemporaryDirectory(dir=folder) as tmp:
+        staged = Path(tmp) / "video.mp4"
+        cmd.append(str(staged))
         result = subprocess.run(cmd, stderr=subprocess.PIPE, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        if result.returncode:
+        if result.returncode or not staged.is_file() or not staged.stat().st_size:
             raise RuntimeError(result.stderr.decode(errors="replace")[-600:] or "Không có khung hình.")
-        return target
-    except Exception:
-        target.unlink(missing_ok=True)
-        raise
+        # Tránh ghi đè cả khi tệp đích xuất hiện trong lúc dựng.
+        if os.name == "nt":
+            staged.rename(target)
+        else:
+            target.hardlink_to(staged)
+    return target

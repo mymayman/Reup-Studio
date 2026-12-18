@@ -1,10 +1,13 @@
-# Reup Studio 0.2
+# Reup Studio 0.3
 
-Ứng dụng Windows 10/11 x64. Dùng video và âm thanh bạn có quyền biên tập và đăng lại.
+Reup Studio dựng video dọc 9:16 trên Windows 10/11 x64. Dùng video và âm thanh bạn có quyền biên tập và đăng lại. Ứng dụng xử lý trên máy, không tải media lên mạng và không cần API trả phí.
 
 ## Chạy lần đầu
-1. Mở dự án trong thư mục có quyền ghi, ví dụ C:\ReupStudio. Cài Python 3.11 hoặc 3.12 bản 64 bit với Tcl/Tk và Python Launcher.
-2. Nhấp đúp start.bat. Lần đầu cần mạng để pip tải imageio-ffmpeg kèm FFmpeg. Nếu gặp lỗi, mở Terminal của VS Code trong thư mục dự án và chạy các dòng dưới đây.
+
+1. Mở thư mục có quyền ghi, ví dụ `C:\ReupStudio`. Cài Python 3.11 trở lên bản 64 bit có Tcl/Tk và Python Launcher.
+2. Nhấp đúp `start.bat`. Lần đầu cần mạng để pip tải imageio-ffmpeg kèm FFmpeg. SQLite có sẵn trong Python. Giữ `.venv` để chạy lại ngoại tuyến.
+
+Để thiết lập và kiểm tra thủ công, mở PowerShell trong thư mục dự án rồi chạy các lệnh sau.
 
 ```powershell
 py -3 -m venv .venv
@@ -13,17 +16,37 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe app.py
 ```
 
-3. Chọn video MP4 hoặc MOV. Thử bắt đầu 5 giây, độ dài 15 giây để lấy đoạn từ giây 5 đến giây 20. Để 0 ở độ dài nếu muốn lấy đến cuối.
-4. Có thể chọn lời bình WAV, MP3 hay M4A bắt đầu từ đầu đoạn xuất. Lời bình ngắn sẽ được nối khoảng lặng, phần dài hơn video sẽ bị cắt. Xóa đường dẫn lời bình để giữ âm gốc.
-5. Chọn 720 cho Dell 7390. Mặc định có viền tối nếu khác tỷ lệ. Cắt giữa có thể làm mất chi tiết hai bên. Nhấn Xuất MP4 rồi Mở thư mục xuất. Xem lại trước khi đăng thủ công.
+## Làm việc với dự án
 
-## Làm việc với Codex
-Mở thư mục chứa AGENTS.md trong VS Code. Dán yêu cầu trong CODEX_PROMPT.md. Chỉ đưa mã lên Git. Lưu video nguồn ngoài dự án. Không xóa .venv nếu muốn chạy lại ngoại tuyến.
+- Trong **Tổng quan**, chọn **Tạo dự án mới**, nhập tên và mô tả tùy chọn. Để xuất thử mà chưa cần đặt tên, chọn **Biên tập nhanh**.
+- Trong **Biên tập video** và **Quyền sử dụng**, nhấn **Lưu dự án** hoặc `Ctrl+S` để lưu đường dẫn, thông số và hồ sơ quyền. Ở chế độ nhanh, lần lưu đầu tiên sẽ hỏi tên dự án. **Xuất MP4** dùng nội dung đang hiển thị và không tự lưu các thay đổi vào dự án.
+- Sau khi mở lại ứng dụng, chọn một hàng trong **Dự án** rồi nhấn **Mở dự án** hoặc nhấp đúp. Cũng có thể mở từ danh sách 5 dự án được cập nhật gần đây. Nếu video hoặc lời bình đã di chuyển, chọn lại tệp, rà soát quyền rồi lưu.
+- Chọn **Đổi tên và mô tả** để sửa thông tin. **Xóa dự án** yêu cầu xác nhận và xóa cả hồ sơ quyền của dự án trong SQLite. Video nguồn, lời bình, MP4, JSON và lịch sử xuất vẫn được giữ.
 
-## Giới hạn
-Mỗi lần xử lý một tệp, chưa có xem trước trong ứng dụng, nhập URL, tự dịch, phụ đề hay đăng tự động. FFmpeg sử dụng CPU. Hãy giữ đủ chỗ trống cho tệp xuất. Ứng dụng không gọi API và không tải video lên mạng. Codex là công cụ phát triển riêng, có hạn mức theo tài khoản.
+## Biên tập và xuất video
 
-## Hồ sơ quyền sử dụng
-Chọn video, lời bình và tùy chọn âm thanh trước. Mở Quyền sử dụng, ghi nguồn của cả hình lẫn tiếng, tác giả, phạm vi cho phép và nơi lưu bằng chứng. Với video tự làm có thể ghi “Tự quay, tự thu âm”. Nếu xuất không có tiếng, đánh dấu mục âm thanh sau khi kiểm tra. Thay tệp video sẽ xóa thông tin trên form. Thay lời bình, tùy chọn tắt tiếng hoặc nội dung hai ô sẽ bỏ các dấu xác nhận để rà soát lại.
+1. Chọn video MP4 hoặc MOV. Thử đặt thời điểm bắt đầu là 5 giây và độ dài là 15 giây để lấy đoạn từ giây 5 đến giây 20. Độ dài 0 lấy đến cuối video. Có thể nhập giây lẻ bằng dấu phẩy hoặc dấu chấm.
+2. Nếu cần, chọn lời bình WAV, MP3 hoặc M4A. Lời bình thay thế tiếng gốc từ đầu đoạn xuất, được nối khoảng lặng nếu ngắn và cắt nếu dài. Xóa đường dẫn lời bình để dùng âm gốc hoặc chọn **Tắt tiếng gốc**.
+3. Chọn chiều rộng 720 cho Dell 7390 hoặc 1080 nếu cần độ phân giải cao hơn. Mặc định video có viền tối khi khác tỷ lệ. Cắt giữa có thể mất chi tiết ở hai bên.
+4. Chọn **Kiểm tra quyền**, ghi nguồn hình và tiếng, tác giả, phạm vi cho phép và nơi lưu bằng chứng. Chỉ đánh dấu những mục đã xác minh. Khi xuất video không tiếng, hãy rà soát và xác nhận mục âm thanh. Đổi video sẽ xóa hồ sơ trên biểu mẫu. Đổi lời bình, tùy chọn tắt tiếng, nguồn hoặc căn cứ sẽ bỏ các dấu xác nhận.
+5. Quay về biên tập, nhấn **Xuất MP4**. Nếu còn mục cần kiểm tra, ứng dụng sẽ hỏi có tiếp tục xuất thử hay không. Thanh tiến trình cho biết tác vụ đang chạy. Chờ thông báo hoàn thành rồi chọn **Mở thư mục xuất** và xem lại trước khi đăng thủ công.
 
-Xong chỉ cập nhật biểu mẫu. Khi xuất thành công, ứng dụng lưu hồ sơ JSON cạnh MP4 trong exports. Hồ sơ có thể chứa thông tin riêng tư, chỉ chia sẻ MP4. Bằng chứng gốc cần lưu riêng. Không có kết nối tới hệ thống bản quyền nền tảng.
+Hồ sơ JSON nằm cạnh MP4 trong `exports/`. Đây là thông tin tự khai và có thể chứa dữ liệu riêng tư. Chỉ chia sẻ MP4, lưu bằng chứng gốc riêng. Ứng dụng không xác minh bản quyền.
+
+## Số liệu và lưu trữ
+
+- **Tổng quan** và **Lịch sử xuất** lấy dữ liệu từ SQLite kể từ bản 0.3. Các tệp xuất cũ chưa có trong lịch sử sẽ không được tự động nhập. Hủy trước khi xuất không tính là một lần xuất.
+- **Video đã xuất** đếm số MP4 đã tạo. Một lần xuất thành công cần có cả MP4 và JSON. Nếu ghi JSON lỗi, MP4 vẫn được giữ và lần xuất được ghi là thất bại. Chọn **Xem chi tiết** trong lịch sử để xem đường dẫn và lỗi.
+- Dự án chỉ lưu đường dẫn đến media. Khi sao lưu, hãy đóng ứng dụng và sao lưu cả `data/reup_studio.db`, tệp nguồn cùng các kết quả cần giữ. Không đưa dữ liệu cá nhân lên GitHub.
+
+## Kiểm tra sau khi lưu
+
+1. Nhấn **Lưu dự án**, đóng ứng dụng rồi mở lại bằng `start.bat`. Chọn dự án trong **Tổng quan** hoặc **Dự án**.
+2. Kiểm tra đường dẫn, mốc cắt và các tùy chọn âm thanh. Mở **Quyền sử dụng** để đối chiếu nguồn, bằng chứng và các mục đã xác nhận.
+3. Sau khi xuất, kiểm tra hàng đầu tiên trong **Lịch sử xuất**. Chọn **Xem chi tiết** để tìm MP4 và JSON hoặc xem nguyên nhân lỗi. **Tổng quan** hiển thị tối đa 5 dự án gần đây, còn **Tổng số dự án** tính tất cả dự án đang lưu.
+
+## Giới hạn và kiểm thử
+
+Ứng dụng xử lý một video mỗi lần bằng CPU. Giữ đủ dung lượng trống cho tệp xuất. Mục **Cài đặt** được đánh dấu **Sắp ra mắt**. Chưa có xem trước, nhập URL, tự dịch, tạo phụ đề hay đăng tự động.
+
+Bộ kiểm thử dùng cơ sở dữ liệu tạm và media tổng hợp. Các kiểm thử Tkinter cần phiên làm việc có màn hình. Mở thư mục chứa `AGENTS.md` khi làm việc với Codex. Xem lộ trình trong `TASKS.md`.
