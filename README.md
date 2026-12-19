@@ -1,4 +1,4 @@
-# Reup Studio 0.4
+# Reup Studio 0.4 + AI beta
 
 Reup Studio dựng video dọc 9:16 trên Windows 10/11 x64. Dùng video và âm thanh bạn có quyền biên tập và đăng lại. Ứng dụng xử lý trên máy, không tải media lên mạng và không cần API trả phí.
 
@@ -67,6 +67,17 @@ Hồ sơ JSON nằm cạnh MP4 trong `exports/`. Đây là thông tin tự khai 
 
 ## Giới hạn và kiểm thử
 
-Ứng dụng xử lý một video mỗi lần bằng CPU. Giữ đủ dung lượng cho tệp tạm, tệp tải và tệp xuất. Mục **Cài đặt** được đánh dấu **Sắp ra mắt**. Chưa có phát thử trong trình biên tập, tự dịch, tạo phụ đề hay đăng tự động.
+Ứng dụng xử lý một video mỗi lần bằng CPU. Giữ đủ dung lượng cho tệp tạm, tệp tải và tệp xuất. Mục **Cài đặt** được đánh dấu **Sắp ra mắt**. Chưa có phát thử trong trình biên tập, hay đăng tự động.
 
 Bộ kiểm thử dùng cơ sở dữ liệu tạm và media tổng hợp. Các kiểm thử Tkinter cần phiên làm việc có màn hình. Mở thư mục chứa `AGENTS.md` khi làm việc với Codex. Xem lộ trình trong `TASKS.md`.
+
+## Đợt AI beta • Sprint 5–8
+
+1. Chạy start.bat một lần rồi đóng ứng dụng. Cài [Ollama cho Windows](https://ollama.com/download/windows) và mở Ollama nếu muốn dịch hoặc viết lại. Không cần API key.
+2. Nhấp đúp setup-ai.bat trong thư mục dự án. Lần đầu cần mạng để tải thư viện, Whisper tiny, Piper và Qwen2.5 1.5B. Dành vài GB trống. Nếu thiếu Ollama, phần nhận dạng và đọc vẫn dùng được sau khi tải xong hai mô hình đầu. Sau khi cài Ollama, chạy `ollama pull qwen2.5:1.5b`.
+3. Mở lại start.bat, vào **Biên tập video**, chọn tệp, đặt thời gian rồi bấm **AI + SRT**. Thử đoạn 15 giây trước. Thời gian phụ đề bắt đầu tại đầu đoạn cắt. Chọn tiếng Trung và Nhận dạng, hoặc mở SRT UTF-8 có sẵn. Mỗi đoạn cần thời gian riêng, không chồng nhau.
+4. Bấm **Dịch sang Việt**, tùy chọn **Viết lại**. Đọc và sửa trực tiếp trong ô SRT. Dùng Hoàn tác nếu cần. Bấm **Lưu SRT** để giữ bản nháp trước khi đóng. Kiểm tra tên, số, thời gian và ý nghĩa vì mô hình nhỏ có thể dịch sai.
+5. Bấm **Tạo giọng Việt + gắn phụ đề**. Câu quá dài cần rút gọn. Lời bình thay âm gốc. Rà soát quyền, lưu dự án rồi xuất MP4. Chữ được ghi vào hình khi dùng giọng AI. Chỉ muốn phụ đề rời thì dùng Lưu SRT. Không di chuyển bộ WAV/SRT/JSON tại data/speech. Nếu đổi nguồn hoặc thời gian, tạo lại giọng.
+6. Dữ liệu mô hình ở data/models. Nếu tải dở gây lỗi, đổi tên thư mục mô hình lỗi rồi chạy lại setup-ai.bat. Có thể thử `.venv\\Scripts\\python.exe -m unittest -v` trước khi sử dụng.
+
+[Thông tin giọng Piper vais1000](https://huggingface.co/rhasspy/piper-voices/blob/main/vi/vi_VN/vais1000/medium/MODEL_CARD). Kiểm tra điều kiện ghi công và quyền khai thác trước khi đăng. Ứng dụng không tự xác nhận quyền.

@@ -1,5 +1,6 @@
 """Các trang của Reup Studio. Trạng thái biên tập được giữ ở app.py."""
 from datetime import datetime
+from speech_view import open_speech
 from pathlib import Path
 from tkinter import ttk
 
@@ -148,7 +149,7 @@ def path_field(parent, caption, var, command):
 
 def editor(parent, app):
     f = app.form
-    actions = [("Lưu dự án", app.save, "Default")]
+    actions = [("AI + SRT", lambda: open_speech(app), "Default"), ("Lưu dự án", app.save, "Default")]
     if app.current.id is not None:
         actions.insert(0, ("Biên tập nhanh", app.quick_edit, "Default"))
     header(parent, PAGES[2], f.caption, actions)

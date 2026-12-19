@@ -90,7 +90,7 @@ class Studio:
         self.pool = ThreadPoolExecutor(max_workers=1)
         self.busy = False
         self.export_button = None
-        root.title("Reup Studio  •  0.4")
+        root.title("Reup Studio  •  0.4 + AI beta")
         root.minsize(960, 540)
         w = min(1200, root.winfo_screenwidth() - 60)
         h = min(724, root.winfo_screenheight() - 100)

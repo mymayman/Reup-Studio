@@ -1,0 +1,66 @@
+import json
+from pathlib import Path
+import tempfile
+import shutil
+import unittest
+from unittest.mock import patch
+import wave
+
+import engine
+from speech import Cue, DATA, generate, parse, srt, synthesize, ffmpeg
+
+
+class Speaker:
+    def synthesize_wav(self, text, wav):
+        wav.setparams((1, 2, 22050, 0, "NONE", ""))
+        wav.writeframes(b"\x01\x00" * 4410)
+
+
+class SpeechTests(unittest.TestCase):
+    def test_roundtrip(self):
+        rows = [Cue(25, 510, "你好"), Cue(3600001, 3600455, "Tiếng Việt")]
+        self.assertEqual(parse(srt(rows).replace("\n", "\r\n")), rows)
+
+    def test_bad_timing(self):
+        for text in ["", "1\ninvalid", srt([Cue(2, 1, "a")]),
+                     srt([Cue(0, 230, "a"), Cue(210, 450, "b")])]:
+            with self.assertRaises(ValueError):
+                parse(text)
+
+    @patch("speech.requests.Session")
+    def test_translate_and_rewrite(self, session):
+        post = session.return_value.__enter__.return_value.post
+        reply = post.return_value.json
+        reply.return_value = {"response": json.dumps({"0": "Xin chào"})}
+        for rewrite in (False, True):
+            self.assertEqual(generate([Cue(230, 700, "你好")], rewrite), [Cue(230, 700, "Xin chào")])
+        self.assertFalse(post.call_args.kwargs["allow_redirects"])
+        self.assertTrue(post.call_args.args[0].startswith("http://127.0.0.1:"))
+        reply.return_value = {"response": "{}"}
+        with self.assertRaises(RuntimeError):
+            generate([Cue(0, 800, "A")])
+
+    def test_too_long(self):
+        with tempfile.TemporaryDirectory() as root, self.assertRaises(ValueError):
+            synthesize([Cue(0, 40, "A")], "a", 0, 0, Path(root), Speaker())
+
+    def test_render_and_clip_binding(self):
+        parent = DATA / "speech"
+        parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=parent) as folder, tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "mẫu.mp4"
+            ffmpeg("-f", "lavfi", "-i", "color=black:s=320x180:d=1", "-c:v", "libx264", src)
+            rows = [Cue(200, 950, "Xin chào")]
+            with patch("speech.uuid4") as uid:
+                uid.return_value.hex = Path(folder).name + "_test"
+                voice = synthesize(rows, src, 0, 1, parent, Speaker())
+            self.addCleanup(shutil.rmtree, voice.parent)
+            with wave.open(str(voice)) as wav:
+                self.assertEqual(wav.readframes(4410), bytes(8820))
+                self.assertEqual(wav.readframes(1), b"\x01\x00")
+            with self.assertRaises(ValueError):
+                engine.render(src, tmp, 0.1, 1, voice=voice)
+            video = engine.render(src, tmp, 0, 1, voice=voice)
+            raw = Path(tmp) / "frame.raw"
+            ffmpeg("-ss", 0.5, "-i", video, "-frames:v", 1, "-pix_fmt", "gray", "-f", "rawvideo", raw)
+            self.assertGreater(max(raw.read_bytes()), 100)

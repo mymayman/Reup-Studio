@@ -1,5 +1,10 @@
 # Lịch sử
 
+## AI beta • Sprint 5–8
+
+- Tích hợp nhận dạng, dịch, viết lại, sửa SRT và đọc tiếng Việt. Phần AI cài riêng, giữ nguyên SQLite v2.
+- Linux đã thử Piper, Whisper và FFmpeg với clip tổng hợp. Ollama dùng phản hồi giả lập khi kiểm thử. Chưa nghiệm thu giao diện Windows.
+
 ## 2026-12-19 – v0.4 · Sprint 4
 
 - Thêm trang Nhập video với ảnh thu nhỏ, thông tin nguồn, chất lượng, tiến trình, hủy và lịch sử tải. Chuyển sang biên tập hoặc tạo dự án mà không tự xác nhận quyền.

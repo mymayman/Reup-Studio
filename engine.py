@@ -1,4 +1,6 @@
 import os
+import json
+import shutil
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -39,8 +41,16 @@ def render(source, folder, start=0, duration=0, width=720, crop=False, mute=Fals
     # FFmpeg -n có thể trả mã 0 khi tên trùng. Chỉ công bố tệp do lần dựng này tạo.
     with TemporaryDirectory(dir=folder) as tmp:
         staged = Path(tmp) / "video.mp4"
-        cmd.append(str(staged))
-        result = subprocess.run(cmd, stderr=subprocess.PIPE, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        audio = Path(voice).resolve() if voice else None
+        if audio and audio.name == "reup_vi.wav" and audio.parent.parent == Path(__file__).resolve().parent / "data" / "speech":
+            meta = json.loads(audio.with_suffix(".json").read_text(encoding="utf-8"))
+            if meta != [str(Path(source).resolve()), start, duration]:
+                raise ValueError("Nguồn hoặc đoạn cắt đã đổi. Hãy tạo lại lời bình AI.")
+            shutil.copyfile(audio.with_suffix(".srt"), Path(tmp) / "captions.srt")
+            i = cmd.index("-vf") + 1
+            cmd[i] += ",subtitles=captions.srt:force_style='FontSize=14,MarginV=34,Outline=1'"
+        cmd.append(str(staged.resolve()))
+        result = subprocess.run(cmd, cwd=tmp, stderr=subprocess.PIPE, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         if result.returncode or not staged.is_file() or not staged.stat().st_size:
             raise RuntimeError(result.stderr.decode(errors="replace")[-600:] or "Không có khung hình.")
         # Tránh ghi đè cả khi tệp đích xuất hiện trong lúc dựng.

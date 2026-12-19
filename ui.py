@@ -171,7 +171,7 @@ def sidebar(root, navigate):
     frame(footer, LINE, height=1).pack(fill="x", pady=(0, 18))
     label(footer, "●", 12, GREEN).pack(side="left")
     label(footer, "Chạy trên máy", 13, MUTED).pack(side="left", padx=7)
-    label(footer, "v0.4", 12, MUTED).pack(side="right")
+    label(footer, "AI beta", 12, MUTED).pack(side="right")
     return nav
 
 

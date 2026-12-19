@@ -21,3 +21,9 @@ Kho Reup-Studio, thư mục Windows dự kiến `C:\ReupStudio`. Nhánh chính l
 Ngày 19/12/2026, bộ 29 kiểm thử đã chạy đạt trên Windows 10 x64 với Python 3.13.17 và SQLite 3.50.4. Lược đồ SQLite ở phiên bản 1. Khi kiểm thử lại, truyền đường dẫn cơ sở dữ liệu tạm vào `Database` và thư mục xuất tạm vào `Studio` để tách dữ liệu thử khỏi dữ liệu đang dùng.
 
 Xem `TASKS.md` để biết thứ tự và trạng thái 12 Sprint. Chỉ sửa kiến trúc khi chủ dự án yêu cầu hoặc đồng ý.
+
+## Đợt AI beta
+
+views.editor mở speech_view.open_speech. Hộp thoại sửa SRT chạy việc nặng trên Studio.pool, nhận kết quả qua Tk.after. speech.py dùng PCM 16 kHz cho Whisper CPU int8, Ollama cục bộ tại 127.0.0.1 cho từng nhóm tối đa 5 câu, Piper mono 22050 Hz cho giọng Việt. Các gói AI được nhập khi dùng. setup_models.py chỉ tải tệp mô hình công khai.
+
+Dự án tiếp tục lưu đường dẫn voice hiện có trong SQLite. WAV do ứng dụng tạo có SRT và JSON cùng tên ở data/speech/<id>. engine.render kiểm tra thông tin đoạn cắt, sao chép SRT vào thư mục tạm rồi dùng bộ lọc subtitles. WAV thường không kích hoạt phụ đề. Bản nháp SRT cần được người dùng lưu riêng.

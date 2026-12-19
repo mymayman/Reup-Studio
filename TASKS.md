@@ -6,10 +6,10 @@
 | 2 | Quản lý nguồn và quyền sử dụng | Có mã, đã kiểm thử hồ sơ |
 | 3 | Giao diện và quản lý dự án SQLite | Đã nghiệm thu ngày 19/12/2026 |
 | 4 | Nhập video và URL từ nguồn được phép | Đã triển khai v0.4, chờ nghiệm thu |
-| 5 | Nhận dạng giọng nói bằng Whisper | Chờ |
-| 6 | Dịch thuật và tạo phụ đề | Chờ |
-| 7 | AI biên soạn kịch bản | Chờ |
-| 8 | Lồng tiếng AI | Chờ |
+| 5 | Nhận dạng giọng nói bằng Whisper | Đã có bản beta, chờ thử Windows |
+| 6 | Dịch thuật và tạo phụ đề | Đã có bản beta, chờ thử Windows |
+| 7 | AI biên soạn kịch bản | Đã có bản beta, chờ thử Windows |
+| 8 | Lồng tiếng AI | Đã có bản beta, chờ thử Windows |
 | 9 | Biên tập nâng cao và xem trước | Chờ |
 | 10 | Xử lý video hàng loạt | Chờ |
 | 11 | Thống kê và quản lý xuất bản | Chờ |
@@ -38,3 +38,10 @@
 - [x] Kiểm tra nâng cấp SQLite v1 lên v2, giữ dữ liệu Sprint 3. Chạy đạt 84 kiểm thử trên Windows với mạng giả lập.
 - [x] Thử HTTPS thật với MP4 mẫu CC0 của MDN, kiểm tra trùng, tạo dự án, xuất MP4 và JSON, giữ nguyên yêu cầu tự xác nhận quyền.
 - [ ] Nghiệm thu giao diện v0.4 và xác minh thêm các nền tảng bằng nguồn được phép. Xem giới hạn trong README.
+
+## Kiểm tra đợt AI trên Windows
+
+- [ ] Chạy setup-ai.bat rồi thử đoạn tiếng Trung 15 giây trên CPU.
+- [ ] So sánh bản dịch, lời bình và số liệu với video, thử hoàn tác và lưu SRT.
+- [ ] Gắn giọng, lưu rồi mở lại dự án, xuất và xem lại MP4 có chữ.
+- [ ] Thử thay mốc cắt sau khi gắn giọng. Ứng dụng phải yêu cầu tạo lại.
