@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 import sqlite3
 
+from source_models import public_text
+
 
 DB_PATH = Path(__file__).resolve().parent / "data" / "reup_studio.db"
 
@@ -63,6 +65,31 @@ MIGRATIONS = (
             key TEXT PRIMARY KEY NOT NULL,
             value TEXT NOT NULL
         )""",
+    ),
+    (
+        """CREATE TABLE download_history (
+            id INTEGER PRIMARY KEY,
+            source_url TEXT NOT NULL,
+            platform TEXT NOT NULL COLLATE NOCASE,
+            source_video_id TEXT NOT NULL,
+            title TEXT NOT NULL,
+            author TEXT NOT NULL,
+            duration REAL CHECK (duration IS NULL OR (typeof(duration) = 'real' AND duration >= 0)),
+            resolution TEXT NOT NULL,
+            file_path TEXT NOT NULL,
+            file_size INTEGER CHECK (file_size IS NULL OR (typeof(file_size) = 'integer' AND file_size >= 0)),
+            file_hash TEXT NOT NULL COLLATE NOCASE,
+            status TEXT NOT NULL CHECK (status IN ('success', 'failed', 'cancelled', 'duplicate')),
+            error_message TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            completed_at TEXT NOT NULL
+        )""",
+        """CREATE INDEX downloads_by_url ON download_history(source_url)
+           WHERE status = 'success'""",
+        """CREATE INDEX downloads_by_video ON download_history(platform, source_video_id)
+           WHERE status = 'success'""",
+        """CREATE INDEX downloads_by_hash ON download_history(file_hash)
+           WHERE status = 'success'""",
     ),
 )
 
@@ -172,6 +199,63 @@ class Database:
     def history(self) -> list[dict]:
         with self.connect() as db:
             return [dict(row) for row in db.execute("SELECT * FROM export_history ORDER BY id DESC")]
+
+    def log_download(
+        self, *, source_url: str, platform: str, source_video_id: str = "",
+        title: str = "", author: str = "", duration: float | None = None,
+        resolution: str = "", file_path: str = "", file_size: int | None = None,
+        file_hash: str = "", status: str = "success", error_message: str = "",
+        created_at: str = "",
+    ) -> int:
+        """Ghi một kết quả cuối cùng, chỉ giữ URL công khai."""
+        from net_safety import public_url
+
+        completed_at = _now()
+        values = (
+            public_url(source_url), public_text(platform.strip()),
+            public_text(source_video_id.strip()),
+            public_text(title), public_text(author), duration, public_text(resolution),
+            public_text(str(file_path)), file_size, public_text(file_hash.strip()), status,
+            public_text(error_message, "Đã ẩn chi tiết lỗi chứa thông tin riêng tư."),
+            public_text(created_at) or completed_at, completed_at,
+        )
+        with self.connect() as db:
+            return db.execute(
+                """INSERT INTO download_history
+                   (source_url, platform, source_video_id, title, author, duration, resolution,
+                    file_path, file_size, file_hash, status, error_message, created_at, completed_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                values,
+            ).lastrowid
+
+    def find_download(
+        self, *, source_url: str = "", platform: str = "",
+        source_video_id: str = "", file_hash: str = "",
+    ) -> dict | None:
+        """Tìm lần tải thành công mới nhất khớp ít nhất một tiêu chí."""
+        from net_safety import public_url
+
+        # Dùng NULL cho tiêu chí trống để tránh khớp với siêu dữ liệu còn thiếu.
+        keys = (
+            public_url(source_url) or None, platform.strip() or None,
+            source_video_id.strip() or None, file_hash.strip() or None,
+        )
+        # Mỗi nhánh nêu rõ trạng thái để SQLite dùng đúng chỉ mục riêng phần.
+        with self.connect() as db:
+            row = db.execute(
+                """SELECT * FROM download_history
+                   WHERE (status = 'success' AND source_url = ?)
+                      OR (status = 'success' AND platform = ? AND source_video_id = ?)
+                      OR (status = 'success' AND file_hash = ?)
+                   ORDER BY id DESC LIMIT 1""",
+                keys,
+            ).fetchone()
+            return dict(row) if row else None
+
+    def download_history(self, limit: int = 50) -> list[dict]:
+        with self.connect() as db:
+            rows = db.execute("SELECT * FROM download_history ORDER BY id DESC LIMIT ?", (limit,))
+            return [dict(row) for row in rows]
 
     def stats(self) -> dict[str, int]:
         # Một MP4 vẫn có thể tồn tại khi bước ghi JSON thất bại.

@@ -1,5 +1,11 @@
 # Lịch sử
 
+## 2026-12-19 – v0.4 · Sprint 4
+
+- Thêm trang Nhập video với ảnh thu nhỏ, thông tin nguồn, chất lượng, tiến trình, hủy và lịch sử tải. Chuyển sang biên tập hoặc tạo dự án mà không tự xác nhận quyền.
+- SQLite v2 thêm `download_history`. Kiểm tra trùng URL, mã video và SHA-256. Chặn mạng riêng, lọc thông tin xác thực, giới hạn tải và kiểm tra MP4 trước khi lưu. Sửa lỗi nhận nhầm tệp MP4 bị cắt cụt khi phân tích.
+- Đạt 84 kiểm thử tự động trên Windows với mạng giả lập. Đã thử riêng qua HTTPS với MP4 CC0 của MDN, từ tải tới xuất MP4 và JSON. YouTube giới hạn lần phân tích thử. Các nền tảng khác chưa được xác minh bằng lượt tải thật.
+
 ## 2026-12-19 – Nghiệm thu v0.3
 
 - Người dùng đã kiểm tra giao diện và xuất video thành công. Cả 29 kiểm thử tự động đều đạt trên Windows 10 x64.

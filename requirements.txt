@@ -1,1 +1,5 @@
 imageio-ffmpeg==0.6.0
+yt-dlp==2026.12.12
+requests==2.34.2
+urllib3==2.8.1
+Pillow==13.0.0
