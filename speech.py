@@ -1,5 +1,6 @@
 """Local speech and timed captions. All timestamps are clip-relative milliseconds."""
 import json
+import math
 import re
 import subprocess
 import wave
@@ -162,6 +163,17 @@ def generate(rows, rewrite=False):
     return output
 
 
+def fit_cue(rows, index, previous_end, clip_end, samples):
+    """Use only empty timeline space, keeping each original interval covered."""
+    cue = rows[index]
+    limit = rows[index+1].start if index+1 < len(rows) else clip_end or cue.end
+    natural = math.ceil(samples * 1000 / 22050)
+    end = min(limit, max(cue.end, cue.start + natural))
+    # Avoid anticipating a line except when the 2x limit would be exceeded.
+    begin = min(cue.start, max(previous_end, cue.start - 500, end - math.ceil(natural / 2)))
+    return Cue(begin, end, cue.text)
+
+
 def synthesize(rows, source, start, duration, root=None, speaker=None):
     if duration and rows[-1].end > round(duration * 1000):
         raise ValueError("Phụ đề vượt độ dài clip.")
@@ -173,6 +185,8 @@ def synthesize(rows, source, start, duration, root=None, speaker=None):
     folder = (root or DATA / "speech") / uuid4().hex
     folder.mkdir(parents=True)
     target = folder / "reup_vi.wav"
+    adjusted, overflow = [], []
+    clip_end = round(duration * 1000)
     with TemporaryDirectory(dir=folder) as tmp:
         temp = Path(tmp)
         with wave.open(str(temp / "voice.wav"), "wb") as out:
@@ -185,11 +199,18 @@ def synthesize(rows, source, start, duration, root=None, speaker=None):
                     if wav.getparams()[:3] != (1, 2, 22050) or not wav.getnframes():
                         raise ValueError("Giọng đọc phải là PCM mono 22050 Hz, 16 bit.")
                     frames = wav.readframes(wav.getnframes())
+                cue = fit_cue(rows, index - 1, adjusted[-1].end if adjusted else 0,
+                              clip_end, len(frames) // 2)
+                adjusted.append(cue)
                 begin = round(cue.start * 22.05)
                 available = round(cue.end * 22.05) - begin
                 speed = len(frames) / (2 * available)
                 if speed > 2:
-                    raise ValueError(f"Rút ngắn câu {index} hoặc tăng thời lượng rồi thử lại.")
+                    needed = math.ceil(len(frames) * 1000 / (4 * 22050))
+                    overflow.append(f"Câu {index}: cần {needed} ms, có {cue.end - cue.start} ms.")
+                    continue
+                if overflow:
+                    continue
                 if speed > 1:
                     raw = temp / f"{index}.wav"
                     raw.write_bytes(buf.getvalue())
@@ -204,7 +225,10 @@ def synthesize(rows, source, start, duration, root=None, speaker=None):
                     out.writeframesraw(bytes(2 * count))
                     gap -= count
                 out.writeframesraw(frames[:available * 2])
-        target.with_suffix(".srt").write_text(srt(rows), encoding="utf-8")
+        if overflow:
+            detail = "\n".join(overflow[:7])
+            raise ValueError(f"Có {len(overflow)} câu vượt tốc độ 2×. Rút gọn lời hoặc sửa mốc SRT.\n{detail}")
+        target.with_suffix(".srt").write_text(srt(adjusted), encoding="utf-8")
         meta = [str(Path(source).resolve()), start, duration]
         target.with_suffix(".json").write_text(json.dumps(meta), encoding="utf-8")
         (temp / "voice.wav").rename(target)

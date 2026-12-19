@@ -87,3 +87,22 @@ class SpeechTests(unittest.TestCase):
             post.side_effect = error
             with self.assertRaisesRegex(RuntimeError, hint):
                 generate([Cue(0, 500, "一")])
+
+    def test_borrow_gap_and_clip_end(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rows = [Cue(0, 50, "Một"), Cue(300, 340, "Hai")]
+            voice = synthesize(rows, "a", 0, 0.5, Path(tmp), Speaker())
+            saved = parse(voice.with_suffix(".srt").read_text(encoding="utf-8"))
+            self.assertEqual(saved, [Cue(0, 200, "Một"), Cue(300, 500, "Hai")])
+            self.assertEqual(rows[0].end, 50)
+            with wave.open(str(voice)) as wav:
+                self.assertEqual(wav.getnframes(), 11025)
+
+    def test_adjacent_short_cues(self):
+        from speech import fit_cue
+        rows = [Cue(0, 600, "A"), Cue(700, 750, "B"), Cue(750, 950, "C")]
+        self.assertEqual(fit_cue(rows, 1, 600, 950, 4410), Cue(650, 750, "B"))
+
+    def test_list_all_overflows(self):
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(ValueError, r"(?s)Câu 1.*Câu 2"):
+            synthesize([Cue(0, 30, "A"), Cue(30, 60, "B")], "a", 0, 0, Path(tmp), Speaker())

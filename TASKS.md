@@ -48,3 +48,5 @@
 
 - [x] Kiểm thử giả lập lỗi kết nối Ollama, thiếu model, timeout và thử lại từng câu.
 - [ ] Xác nhận dịch thật trên Windows sau bản sửa.
+
+- [x] Thử căn thời lượng bằng Piper và kiểm tra các câu liền nhau. Linux đạt 80 bài, bỏ qua 14 bài giao diện.

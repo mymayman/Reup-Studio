@@ -1,5 +1,9 @@
 # Lịch sử
 
+## Căn thời gian lồng tiếng
+
+- Tận dụng khoảng trống sau câu và tối đa 500 ms trước câu khi cần. Giữ giới hạn 2×. Báo tối đa 7 câu vượt thời gian mỗi lần. Chỉ thay mốc trên bản SRT đi kèm WAV.
+
 ## Sửa lỗi Ollama
 
 - Phân biệt lỗi kết nối, mô hình, HTTP và timeout. Tự thử từng câu khi JSON không hợp lệ. Giữ nguyên SRT khi lỗi.
