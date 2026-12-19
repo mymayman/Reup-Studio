@@ -5,7 +5,7 @@
 | 1 | Nền tảng ứng dụng và xử lý video | Có mã, đã kiểm thử lõi |
 | 2 | Quản lý nguồn và quyền sử dụng | Có mã, đã kiểm thử hồ sơ |
 | 3 | Giao diện và quản lý dự án SQLite | Đã nghiệm thu ngày 19/12/2026 |
-| 4 | Nhập video và URL từ nguồn được phép | Chờ |
+| 4 | Nhập video và URL từ nguồn được phép | Đã triển khai v0.4, chờ nghiệm thu |
 | 5 | Nhận dạng giọng nói bằng Whisper | Chờ |
 | 6 | Dịch thuật và tạo phụ đề | Chờ |
 | 7 | AI biên soạn kịch bản | Chờ |
@@ -31,3 +31,10 @@
 - [x] Người dùng đã kiểm tra giao diện và xuất video thành công.
 - [x] Chạy đạt 29/29 kiểm thử. Sau khi mở lại ứng dụng, đối chiếu dữ liệu SQLite với các số trên Tổng quan, các dòng lịch sử và hồ sơ JSON.
 - [x] Kiểm tra phạm vi tệp đưa vào Git. Giữ môi trường ảo, cơ sở dữ liệu, media và hồ sơ xuất trên máy.
+
+## Kiểm tra Sprint 4 · v0.4
+
+- [x] Nhập URL trên luồng riêng, chọn chất lượng, hủy, lưu lịch sử và phát hiện trùng URL, ID hoặc SHA-256.
+- [x] Kiểm tra nâng cấp SQLite v1 lên v2, giữ dữ liệu Sprint 3. Chạy đạt 84 kiểm thử trên Windows với mạng giả lập.
+- [x] Thử HTTPS thật với MP4 mẫu CC0 của MDN, kiểm tra trùng, tạo dự án, xuất MP4 và JSON, giữ nguyên yêu cầu tự xác nhận quyền.
+- [ ] Nghiệm thu giao diện v0.4 và xác minh thêm các nền tảng bằng nguồn được phép. Xem giới hạn trong README.

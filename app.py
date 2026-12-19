@@ -8,6 +8,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 from database import Database, Project
+from download_view import ImportPage
 from rights import CHECKS, missing
 from services import export_video, missing_files, parse_seconds
 import ui
@@ -89,7 +90,7 @@ class Studio:
         self.pool = ThreadPoolExecutor(max_workers=1)
         self.busy = False
         self.export_button = None
-        root.title("Reup Studio  •  0.3")
+        root.title("Reup Studio  •  0.4")
         root.minsize(960, 540)
         w = min(1200, root.winfo_screenwidth() - 60)
         h = min(724, root.winfo_screenheight() - 100)
@@ -109,6 +110,7 @@ class Studio:
         self.status = tk.StringVar(root)
         self.form = EditorForm(root)
         self.form.source.trace_add("write", self.source_changed)
+        self.imports = ImportPage(self)
         self.load(Project())
         self.show(0)
         root.bind("<Control-s>", self.save_shortcut)
@@ -122,7 +124,7 @@ class Studio:
                             else "Chọn video bạn có quyền sử dụng.")
 
     def show(self, index):
-        for i, (item, symbol) in enumerate(self.nav):
+        for i, (item, symbol) in self.nav.items():
             active = i == index
             item.configure(style="Current.TButton" if active else "Nav.TButton")
             symbol.configure(bg="#1B3357" if active else ui.SIDE, fg=ui.LINK if active else ui.MUTED)
@@ -155,6 +157,32 @@ class Studio:
             if self.current.id is not None:
                 self.load(Project())
             self.show(2)
+
+    def use_download(self, path, title, author, source_url, *, create=False):
+        if self.busy:
+            messagebox.showinfo("Đang xuất", "Hãy chờ xuất xong trước khi mở video.", parent=self.root)
+            return
+        if not Path(path).is_file():
+            messagebox.showwarning("Không tìm thấy tệp", "Video đã bị di chuyển hoặc xóa.", parent=self.root)
+            return
+        if self.form.dirty:
+            if not messagebox.askyesno("Thay đổi chưa lưu",
+                    "Lưu dự án đang chỉnh sửa trước khi mở video mới? Chọn Không để giữ nguyên bản nháp.",
+                    default="no", parent=self.root) or not self.save():
+                return
+        record = {AUTHOR: " • ".join(filter(None, (author, source_url))), PROOF: "",
+                  **dict.fromkeys(CHECKS, False)}
+        project = Project(source=str(path), rights=record)
+        if create:
+            details = ui.details_dialog(self.root, "Tạo dự án từ video", title)
+            if not details:
+                return
+            project = self.db.save_project(replace(project, name=details[0], description=details[1]))
+        self.load(project)
+        self.form.dirty = not create
+        self.form.refresh()
+        self.status.set("Đã nhập video. Hãy rà soát quyền sử dụng.")
+        self.show(2)
 
     def new_project(self):
         if self.can_replace():
@@ -263,6 +291,10 @@ class Studio:
     def export(self):
         if self.busy:
             return
+        if self.imports.running:
+            messagebox.showinfo("Đang nhập video", "Hãy chờ nhập xong hoặc hủy tải trước khi xuất.",
+                                parent=self.root)
+            return
         try:
             project = self.form.snapshot(self.current)
         except ValueError as exc:
@@ -313,7 +345,14 @@ class Studio:
                                 parent=self.root)
 
     def close(self):
+        if self.imports.running:
+            if messagebox.askyesno("Đang nhập video", "Hủy tác vụ và đóng sau khi dọn tệp tạm?",
+                                    default="no", parent=self.root):
+                self.imports.close_when_done = True
+                self.imports.cancel()
+            return
         if self.can_replace():
+            self.imports.shutdown()
             self.pool.shutdown(wait=False)
             self.root.destroy()
 

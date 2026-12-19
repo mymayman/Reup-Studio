@@ -221,4 +221,8 @@ def rights_page(parent, app):
           13, MUTED).pack(anchor="w", pady=(6, 0))
 
 
-PRESENTERS = (dashboard, projects, editor, history, rights_page)
+def import_page(parent, app):
+    app.imports.render(parent)
+
+
+PRESENTERS = (dashboard, projects, editor, history, rights_page, import_page)

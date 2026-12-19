@@ -7,7 +7,10 @@ BLUE, TEXT = "#3B82F6", "#F1F5F9"
 MUTED, LINE, LINK = "#A5B2C5", "#303B4C", "#83B5FF"
 GREEN, RED = "#46D9A3", "#FF8591"
 FIELD = "#141A24"
-PAGES = ("Tổng quan", "Dự án", "Biên tập video", "Lịch sử xuất", "Quyền sử dụng", "Cài đặt")
+# Mã trang ổn định, độc lập với thứ tự bố trí trên thanh bên.
+IMPORT_PAGE = 5
+PAGES = ("Tổng quan", "Dự án", "Biên tập video", "Lịch sử xuất", "Quyền sử dụng",
+         "Nhập video", "Cài đặt")
 
 
 def font(size=14, bold=False):
@@ -143,12 +146,13 @@ def sidebar(root, navigate):
     logo.create_line(9, 10, 9, 27, width=2, fill="#BBD9FF")
     label(brand, "Reup Studio", 20, bold=True).pack(side="left", padx=(10, 0))
     label(side, "KHÔNG GIAN LÀM VIỆC", 11, MUTED, True).pack(anchor="w", padx=23, pady=(0, 11))
-    nav = []
-    for i, glyph in enumerate(("\ue80f", "\ue838", "\ue714", "\ue81c", "\uea18", "\ue713")):
+    nav = {}
+    for i, glyph in ((0, "\ue80f"), (1, "\ue838"), (IMPORT_PAGE, "\ue896"), (2, "\ue714"),
+                     (3, "\ue81c"), (4, "\uea18"), (6, "\ue713")):
         row = frame(side, SIDE, height=44)
         row.pack(fill="x", padx=12, pady=3)
         row.pack_propagate(False)
-        if i == 5:
+        if i == 6:
             icon(row, glyph, MUTED, SIDE).pack(side="left", padx=(12, 11))
             label(row, PAGES[i], 14, MUTED).pack(side="left")
             label(row, "Sắp ra mắt", 11, MUTED).pack(side="right", padx=8)
@@ -161,13 +165,13 @@ def sidebar(root, navigate):
         symbol.place(x=12, rely=0.5, anchor="w")
         symbol.configure(cursor="hand2")
         symbol.bind("<Button-1>", lambda e, f=cmd: f())
-        nav.append((item, symbol))
+        nav[i] = (item, symbol)
     footer = frame(side, SIDE)
     footer.pack(side="bottom", fill="x", padx=20, pady=22)
     frame(footer, LINE, height=1).pack(fill="x", pady=(0, 18))
     label(footer, "●", 12, GREEN).pack(side="left")
     label(footer, "Chạy trên máy", 13, MUTED).pack(side="left", padx=7)
-    label(footer, "v0.3", 12, MUTED).pack(side="right")
+    label(footer, "v0.4", 12, MUTED).pack(side="right")
     return nav
 
 
