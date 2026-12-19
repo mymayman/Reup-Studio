@@ -1,5 +1,9 @@
 # Lịch sử
 
+## Sửa lỗi Ollama
+
+- Phân biệt lỗi kết nối, mô hình, HTTP và timeout. Tự thử từng câu khi JSON không hợp lệ. Giữ nguyên SRT khi lỗi.
+
 ## AI beta • Sprint 5–8
 
 - Tích hợp nhận dạng, dịch, viết lại, sửa SRT và đọc tiếng Việt. Phần AI cài riêng, giữ nguyên SQLite v2.

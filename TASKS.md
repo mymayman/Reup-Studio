@@ -45,3 +45,6 @@
 - [ ] So sánh bản dịch, lời bình và số liệu với video, thử hoàn tác và lưu SRT.
 - [ ] Gắn giọng, lưu rồi mở lại dự án, xuất và xem lại MP4 có chữ.
 - [ ] Thử thay mốc cắt sau khi gắn giọng. Ứng dụng phải yêu cầu tạo lại.
+
+- [x] Kiểm thử giả lập lỗi kết nối Ollama, thiếu model, timeout và thử lại từng câu.
+- [ ] Xác nhận dịch thật trên Windows sau bản sửa.

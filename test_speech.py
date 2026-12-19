@@ -64,3 +64,26 @@ class SpeechTests(unittest.TestCase):
             raw = Path(tmp) / "frame.raw"
             ffmpeg("-ss", 0.5, "-i", video, "-frames:v", 1, "-pix_fmt", "gray", "-f", "rawvideo", raw)
             self.assertGreater(max(raw.read_bytes()), 100)
+
+    @patch("speech.requests.Session")
+    def test_retry_invalid_batch_without_duplicate(self, session):
+        post = session.return_value.__enter__.return_value.post
+        post.return_value.json.side_effect = [
+            {"response": '{"0":"A","1":""}'}, {"response":"Một"}, {"response":"Hai"}]
+        self.assertEqual(generate([Cue(0, 500, "一"), Cue(500, 800, "二")]),
+                         [Cue(0, 500, "Một"), Cue(500, 800, "Hai")])
+        self.assertNotIn("format", post.call_args.kwargs["json"])
+
+    @patch("speech.requests.Session")
+    def test_ollama_diagnostics(self, session):
+        import requests
+        post = session.return_value.__enter__.return_value.post
+        response = requests.Response()
+        response.status_code = 404
+        response._content = b'{"error":"model not found"}'
+        for error, hint in [(requests.ConnectionError(), "ollama serve"),
+                            (requests.Timeout(), "thời gian"),
+                            (requests.HTTPError(response=response), "ollama pull")]:
+            post.side_effect = error
+            with self.assertRaisesRegex(RuntimeError, hint):
+                generate([Cue(0, 500, "一")])
